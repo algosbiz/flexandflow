@@ -9,6 +9,7 @@ import {
   Stat,
   TableBox,
 } from "@/components/admin/primitives";
+import { ReviewSettingsForm } from "@/components/admin/ReviewSettingsForm";
 import { SettingsPanel } from "@/components/admin/SettingsPanel";
 import { refreshWahaAction } from "@/lib/admin/actions";
 import { requirePermission } from "@/lib/admin/auth";
@@ -16,6 +17,8 @@ import { loadNotificationHealth } from "@/lib/admin/queries";
 import { formatStudioDate, formatStudioTime } from "@/lib/booking/time";
 import { env } from "@/lib/env";
 import { wahaHealth } from "@/lib/notifications";
+import { loadReviewSettings } from "@/lib/seo/review-settings";
+import { GOOGLE_REVIEWS } from "@/lib/seo/reviews";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -41,13 +44,40 @@ export default async function AdminSettingsPage() {
   }));
 
   const notifications = await loadNotificationHealth();
+  const reviews = await loadReviewSettings();
 
   return (
     <>
       <PageHeading
         title="Settings"
-        lede="WhatsApp session, test sends, and the messages that did not go out."
+        lede="Google rating, WhatsApp session, test sends, and the messages that did not go out."
       />
+
+      <Panel
+        title="Google rating"
+        description={
+          <>
+            The stars and review count on the home page, the treatment pages
+            and About. Copy both numbers from the{" "}
+            <a
+              href={GOOGLE_REVIEWS.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-olive-strong underline underline-offset-2"
+            >
+              Google listing
+            </a>{" "}
+            and save; the site shows them on the next visit, no deploy needed.
+          </>
+        }
+      >
+        <ReviewSettingsForm rating={reviews.rating} count={reviews.count} />
+        <p className="mt-2 text-[12px] text-faint">
+          {reviews.updatedAt
+            ? `Last saved ${formatStudioDate(reviews.updatedAt)}, ${formatStudioTime(reviews.updatedAt)}.`
+            : "Not saved here yet: the site is showing the figure written into the code."}
+        </p>
+      </Panel>
 
       <Panel
         title="WhatsApp session"
@@ -168,7 +198,7 @@ export default async function AdminSettingsPage() {
 
       <Panel title="Where the rest of the settings live">
         <p className="text-[13px] text-muted">
-          Everything else — the WAHA URL and key, SendGrid, the booking lead
+          Everything else except the Google rating — the WAHA URL and key, SendGrid, the booking lead
           time, the cancellation cutoff — is environment configuration, changed
           on the host and not from a web form. Nothing on this page will ever
           print a key: this is the screen people screenshot.

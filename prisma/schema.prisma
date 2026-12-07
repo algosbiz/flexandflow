@@ -866,3 +866,18 @@ model IntakeSettings {
   updatedById String?
   updatedAt   DateTime @updatedAt
 }
+
+/// The studio's Google rating and review count, as the site shows them.
+/// Typed in by hand from `/admin/settings/` — the owner wants the figure
+/// copied from the listing, not fetched from Google. A singleton row like
+/// `IntakeSettings`; with no row the site shows the figure in
+/// `lib/seo/reviews.ts`.
+model ReviewSettings {
+  id String @id @default("singleton")
+
+  rating      Float
+  reviewCount Int
+
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}

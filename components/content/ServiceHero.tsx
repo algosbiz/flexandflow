@@ -11,7 +11,7 @@ import { bookingCtaHref, bookingCtaProps, contact } from "@/lib/site";
 import type { Service } from "@/types";
 import RateCard from "./RateCard";
 import { Stars } from "./ReviewsBand";
-import { GOOGLE_REVIEWS } from "@/lib/seo/reviews";
+import { getGoogleReviews } from "@/lib/seo/review-settings";
 
 /** One priced tier, as the hero card and the side card both show it. */
 export type Rate = {
@@ -76,7 +76,7 @@ export function RateList({ rates }: { rates: Rate[] }) {
  */
 export type HeroFact = { icon: LucideIcon; term: string; detail: string; meta: string };
 
-export default function ServiceHero({
+export default async function ServiceHero({
   service,
   rates,
   minutes,
@@ -100,6 +100,7 @@ export default function ServiceHero({
   /** Where "Book" goes — the wizard on this treatment (`bookingHref`). */
   bookHref?: string;
 }) {
+  const reviews = await getGoogleReviews();
   const from = rates.length ? Math.min(...rates.map((rate) => rate.amount)) : null;
 
   const facts = factsOverride ?? [
@@ -148,17 +149,17 @@ export default function ServiceHero({
             </div>
 
             {/* The studio's Google rating, where the decision to book is made.
-                Google's own tally, from `lib/seo/reviews.ts`. */}
+                Google's own tally, typed in at `/admin/settings/`. */}
             <a
-              href={GOOGLE_REVIEWS.url}
+              href={reviews.url}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 inline-flex items-center gap-2 font-body text-[13px] text-body-text/70 transition-colors duration-300 hover:text-primary"
             >
               <Stars />
               <span>
-                <strong className="text-body-text">{GOOGLE_REVIEWS.rating.toFixed(1)}</strong> &middot;{" "}
-                {GOOGLE_REVIEWS.count} Google reviews
+                <strong className="text-body-text">{reviews.rating.toFixed(1)}</strong> &middot;{" "}
+                {reviews.count} Google reviews
               </span>
             </a>
 

@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { Stars } from "@/components/content/ReviewsBand";
 import { FOCUS_ON_OLIVE, WRAP } from "@/components/ui/tokens";
-import { GOOGLE_REVIEWS, REVIEW_TOPICS } from "@/lib/seo/reviews";
+import { getGoogleReviews } from "@/lib/seo/review-settings";
+import { REVIEW_TOPICS } from "@/lib/seo/reviews";
 
 /* Each treatment's own topic (the first in its list), once, with the page it
    belongs to: the men's lymphatic page shares drainage's topic, so the chip
@@ -21,18 +22,19 @@ const topics = Object.entries(REVIEW_TOPICS)
  * It replaces the olive `BookClose` band at the end of the page, which now
  * sat directly over the footer's own booking sign-off.
  */
-export default function Reviews() {
+export default async function Reviews() {
+  const reviews = await getGoogleReviews();
   return (
     <section className={WRAP} aria-labelledby="home-reviews">
       <div className="home-reviews">
         <div className="home-reviews-score">
           <p className="page-label">Google reviews</p>
           <p className="mt-3 flex items-center gap-4">
-            <span className="home-reviews-num">{GOOGLE_REVIEWS.rating.toFixed(1)}</span>
+            <span className="home-reviews-num">{reviews.rating.toFixed(1)}</span>
             <span>
               <Stars size={18} />
               <span className="mt-1.5 block font-body text-[14px] text-white/85">
-                from {GOOGLE_REVIEWS.count} reviews
+                from {reviews.count} reviews
               </span>
             </span>
           </p>
@@ -59,7 +61,7 @@ export default function Reviews() {
             ))}
           </ul>
           <a
-            href={GOOGLE_REVIEWS.url}
+            href={reviews.url}
             target="_blank"
             rel="noopener noreferrer"
             className={`mt-5 inline-block font-body text-[14px] text-white transition-colors duration-300 hover:text-white/70 ${FOCUS_ON_OLIVE}`}

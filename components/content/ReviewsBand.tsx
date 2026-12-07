@@ -1,4 +1,5 @@
-import { GOOGLE_REVIEWS, type ReviewTopic } from "@/lib/seo/reviews";
+import { getGoogleReviews } from "@/lib/seo/review-settings";
+import { type ReviewTopic } from "@/lib/seo/reviews";
 
 /** Five olive stars, drawn rather than typed so they match the brand olive. */
 export function Stars({ size = 14 }: { size?: number }) {
@@ -17,19 +18,20 @@ export function Stars({ size = 14 }: { size?: number }) {
  * The studio's Google rating at the point a visitor weighs the price: the
  * score large, the count, how many of those reviews are about this
  * treatment, and the related topics Google files them under, as chips. All
- * of it is Google's own tally (`lib/seo/reviews.ts`); the button goes to the
+ * of it is Google's own tally (typed in at `/admin/settings/`); the button goes to the
  * listing to read the reviews themselves.
  */
-export default function ReviewsBand({ topics }: { topics: ReviewTopic[] }) {
+export default async function ReviewsBand({ topics }: { topics: ReviewTopic[] }) {
+  const reviews = await getGoogleReviews();
   const [own, ...related] = topics;
 
   return (
     <div className="reviews-band">
       <div className="reviews-score">
-        <span className="reviews-score-num">{GOOGLE_REVIEWS.rating.toFixed(1)}</span>
+        <span className="reviews-score-num">{reviews.rating.toFixed(1)}</span>
         <span>
           <Stars size={16} />
-          <span className="reviews-score-count">{GOOGLE_REVIEWS.count} Google reviews</span>
+          <span className="reviews-score-count">{reviews.count} Google reviews</span>
         </span>
       </div>
 
@@ -50,7 +52,7 @@ export default function ReviewsBand({ topics }: { topics: ReviewTopic[] }) {
             ))}
           </ul>
         ) : null}
-        <a href={GOOGLE_REVIEWS.url} target="_blank" rel="noopener noreferrer" className="reviews-link">
+        <a href={reviews.url} target="_blank" rel="noopener noreferrer" className="reviews-link">
           Read the reviews on Google &rarr;
         </a>
       </div>

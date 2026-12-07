@@ -5,9 +5,9 @@ import Link from "next/link";
 import { Stars } from "@/components/content/ReviewsBand";
 import OpenStatus from "@/components/layout/OpenStatus";
 import { BTN_GHOST, BTN_SOLID, FOCUS, WRAP } from "@/components/ui/tokens";
+import { getGoogleReviews } from "@/lib/seo/review-settings";
 import { therapists } from "@/lib/data/therapists";
 import { formatIdr } from "@/lib/pricing";
-import { GOOGLE_REVIEWS } from "@/lib/seo/reviews";
 import { assets, bookingCtaHref, bookingCtaProps, contact } from "@/lib/site";
 
 import HeroVideo from "./HeroVideo";
@@ -31,7 +31,8 @@ const SHORT_ROLE: Record<string, string> = {
  * `data-hero` is what `StickyBookBar` watches: the bar comes up on a phone
  * once this has scrolled away.
  */
-export default function Hero({ from }: { from: number | null }) {
+export default async function Hero({ from }: { from: number | null }) {
+  const reviews = await getGoogleReviews();
   const facts = [
     { icon: Clock, term: "Session", detail: "60 min", meta: "One to one" },
     from !== null
@@ -75,18 +76,18 @@ export default function Hero({ from }: { from: number | null }) {
             </a>
           </div>
 
-          {/* Google's own tally (`lib/seo/reviews.ts`); the reviews stay on
+          {/* Google's own tally (typed in at `/admin/settings/`); the reviews stay on
               Google, where they belong to the people who wrote them. */}
           <a
-            href={GOOGLE_REVIEWS.url}
+            href={reviews.url}
             target="_blank"
             rel="noopener noreferrer"
             className={`mt-4 inline-flex items-center gap-2 font-body text-[13px] text-body-text/70 transition-colors duration-300 hover:text-primary ${FOCUS}`}
           >
             <Stars />
             <span>
-              <strong className="text-body-text">{GOOGLE_REVIEWS.rating.toFixed(1)}</strong> &middot;{" "}
-              {GOOGLE_REVIEWS.count} Google reviews
+              <strong className="text-body-text">{reviews.rating.toFixed(1)}</strong> &middot;{" "}
+              {reviews.count} Google reviews
             </span>
           </a>
 

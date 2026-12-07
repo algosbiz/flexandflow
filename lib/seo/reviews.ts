@@ -1,7 +1,12 @@
 /**
  * The studio's Google reviews, as its Google Maps listing showed them on
- * `checked`. Update by hand: open the listing, copy the rating, the count
- * and the topic counts under "Reviews", and change `checked`.
+ * `checked`.
+ *
+ * The rating and count on the pages come from `/admin/settings/` (see
+ * `./review-settings.ts`); the two numbers below are only the fallback for
+ * when nothing has been saved there or the database cannot be read. The
+ * topic counts in `REVIEW_TOPICS` are still edited here: open the listing,
+ * copy the counts under "Reviews", and change `checked`.
  *
  * Facts only: the rating, how many reviews, and how many Google files under
  * each topic. The review text itself stays on Google, where it belongs to
@@ -15,7 +20,8 @@
 export const GOOGLE_REVIEWS = {
   checked: "2026-11-05",
   rating: 5.0,
-  count: 201,
+  /** Re-checked on the listing on 2026-12-07 (206 five-star, one three-star). */
+  count: 207,
   /** The listing, by its stable Maps id. */
   url: "https://maps.google.com/?cid=11674242286283109423",
 } as const;
